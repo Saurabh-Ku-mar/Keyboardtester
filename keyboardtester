@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Keyboard Tester Online - Test Every Key, Detect Wrong Keys</title>
+<meta name="description" content="Free online keyboard tester. Test every keyboard key, check key presses, detect wrong keys, compare expected and actual input, and diagnose keyboard problems instantly.">
+<meta name="keywords" content="keyboard tester, online keyboard test, keyboard key checker, test keyboard keys, keyboard diagnostic, wrong key detection, laptop keyboard tester, USB keyboard test">
+<meta name="author" content="Saurabh Kumar">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.com/keyboard-tester">
+
+<meta property="og:title" content="Free Online Keyboard Tester">
+<meta property="og:description" content="Test your keyboard keys in real time and detect incorrect key inputs.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07111f">
+
+<script type="application/ld+json">
+{
+ "@context":"https://schema.org",
+ "@type":"WebApplication",
+ "name":"Online Keyboard Tester",
+ "applicationCategory":"UtilitiesApplication",
+ "operatingSystem":"Any",
+ "description":"A free online tool to test keyboard keys, compare expected and actual key inputs, and identify keyboard problems.",
+ "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}
+}
+</script>
+
+<style>
+:root {
+ --bg:#07111f;
+ --panel:#101e31;
+ --panel2:#14243a;
+ --border:#263b55;
+ --text:#edf5ff;
+ --muted:#8fa4bd;
+ --cyan:#36d9f5;
+ --green:#25df9a;
+ --red:#ff617b;
+ --yellow:#ffc857;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at top,#122d48,var(--bg) 65%);
+ color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ padding:28px 18px 16px;text-align:center;
+}
+header h1{font-size:clamp(25px,5vw,38px);margin:0 0 10px}
+header p{color:var(--muted);margin:0;line-height:1.6}
+.container{max-width:1150px;margin:auto;padding:12px 16px 45px}
+.panel{
+ background:rgba(16,30,49,.88);border:1px solid var(--border);
+ border-radius:18px;padding:20px;margin-bottom:17px;
+ box-shadow:0 12px 40px #0003;
+}
+.section-title{font-size:17px;margin:0 0 15px}
+.status{
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ padding:12px;border-radius:12px;background:#132c3d;color:var(--cyan);
+ font-size:14px;margin-bottom:16px;
+}
+.dot{width:9px;height:9px;background:var(--green);border-radius:50%;
+ box-shadow:0 0 12px var(--green)}
+.stats{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+}
+.stat{background:var(--panel2);padding:14px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:25px;color:var(--cyan)}
+.stat span{font-size:12px;color:var(--muted)}
+.live-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.live-box{background:var(--panel2);padding:14px;border-radius:12px;min-width:0}
+.live-box label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
+.live-box strong{font-size:20px;overflow-wrap:anywhere}
+#actual{color:var(--green)}
+#expected{color:var(--cyan)}
+#physical{color:var(--yellow)}
+.result{
+ margin-top:13px;padding:13px;border-radius:10px;
+ background:#172a3c;font-size:13px;color:var(--muted);
+}
+.result.good{color:var(--green)}
+.result.bad{color:var(--red);background:#391c2a}
+.keyboard{
+ display:flex;flex-direction:column;gap:7px;
+ width:100%;overflow-x:auto;padding:4px 0 10px;
+}
+.key-row{display:flex;gap:6px;justify-content:center;min-width:700px}
+.key{
+ height:48px;min-width:45px;flex:1;max-width:65px;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;gap:2px;
+ background:linear-gradient(145deg,#1b3048,#112239);
+ border:1px solid #34506b;border-bottom:4px solid #263d57;
+ border-radius:8px;color:#dceaff;font-size:12px;
+ transition:.1s;position:relative;
+}
+.key small{font-size:9px;color:#829bb5}
+.key.wide{max-width:none;flex:1.6}
+.key.xwide{flex:2.2;max-width:none}
+.key.space{flex:6;max-width:none}
+.key.active{
+ background:#087b68;border-color:var(--green);
+ color:white;transform:translateY(3px);
+ border-bottom-width:1px;box-shadow:0 0 16px #25df9a55;
+}
+.key.mismatch{background:#8a263e;border-color:var(--red);color:white}
+.key.pressed{outline:2px solid var(--cyan)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:12px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+button{
+ background:#18344d;border:1px solid #34516e;color:white;
+ padding:11px 16px;border-radius:9px;font-weight:600;cursor:pointer;
+}
+button:hover{border-color:var(--cyan);color:var(--cyan)}
+button.primary{background:#087c8c;border-color:#22c7da}
+button.danger{background:#492332;border-color:#8c4055}
+.history-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:530px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:500}
+.pass{color:var(--green)}.fail{color:var(--red)}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.info-card{background:var(--panel2);border:1px solid var(--border);padding:15px;border-radius:12px}
+.info-card h3{font-size:15px;margin:0 0 7px}
+.info-card p{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:650px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .live-grid{grid-template-columns:1fr}
+ .info-grid{grid-template-columns:1fr}
+ .panel{padding:14px}
+ .key-row{justify-content:flex-start}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <h1>⌨️ Online Keyboard Tester</h1>
+ <p>Test every key. Detect wrong inputs. Diagnose your keyboard instantly.</p>
+</header>
+
+<main class="container">
+
+<section class="panel">
+ <div class="status" id="status">
+  <span class="dot"></span>
+  <span>Ready — Press any key on your physical keyboard</span>
+ </div>
+ <div class="stats">
+  <div class="stat"><strong id="total">0</strong><span>Total key presses</span></div>
+  <div class="stat"><strong id="unique">0</strong><span>Unique keys tested</span></div>
+  <div class="stat"><strong id="errors">0</strong><span>Possible mismatches</span></div>
+  <div class="stat"><strong id="released">0</strong><span>Key releases</span></div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2 class="section-title">Live Key Detection</h2>
+ <div class="live-grid">
+  <div class="live-box">
+   <label>Physical key position (event.code)</label>
+   <strong id="physical">Waiting...</strong>
+  </div>
+  <div class="live-box">
+   <label>Expected key / position label</label>
+   <strong id="expected">Waiting...</strong>
+  </div>
+  <div class="live-box">
+   <label>Actual received input (event.key)</label>
+   <strong id="actual">Waiting...</strong>
+  </div>
+ </div>
+ <div class="result" id="result">
+  No key detected yet. Press a key to start testing.
+ </div>
+ <p style="color:var(--muted);font-size:12px;line-height:1.6">
+  Note: event.code identifies the physical keyboard position, while event.key
+  represents the character or action received by your browser.
+ </p>
+</section>
+
+<section class="panel">
+ <h2 class="section-title">Interactive Keyboard Layout</h2>
+ <div style="overflow-x:auto">
+  <div class="keyboard" id="keyboard"></div>
+ </div>
+ <div class="legend">
+  <span><i style="background:#1b3048"></i>Not tested</span>
+  <span><i style="background:#087b68"></i>Detected</span>
+  <span><i style="background:#8a263e"></i>Mismatch</span>
+ </div>
+ <div class="controls">
+  <button class="primary" onclick="resetTest()">↻ Reset Test</button>
+  <button onclick="toggleSound()">🔊 Sound: <span id="soundState">OFF</span></button>
+  <button onclick="exportReport()">↓ Export Report</button>
+  <button onclick="document.documentElement.requestFullscreen?.()">⛶ Fullscreen</button>
+ </div>
+</section>
+
+<section class="panel">
+ <h2 class="section-title">Key Press History</h2>
+ <div class="history-wrap">
+  <table>
+   <thead><tr><th>#</th><th>Physical position</th><th>Expected</th><th>Actual input</th><th>Result</th></tr></thead>
+   <tbody id="history">
+    <tr><td colspan="5" style="color:#8fa4bd">No key presses recorded.</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section class="panel">
+ <h2 class="section-title">Keyboard Diagnostic Information</h2>
+ <div class="info-grid">
+  <div class="info-card">
+   <h3>1. Physical Key Position</h3>
+   <p>The browser's event.code indicates the standardized physical key position, for example KeyE, KeyF, Digit1 or F2.</p>
+  </div>
+  <div class="info-card">
+   <h3>2. Actual Key Input</h3>
+   <p>The event.key property tells you what the browser received, such as e, E, 5, Enter or ArrowUp.</p>
+  </div>
+  <div class="info-card">
+   <h3>3. Wrong Key Detection</h3>
+   <p>If the physical position and received character do not match the expected layout, the tester flags a possible mismatch.</p>
+  </div>
+  <div class="info-card">
+   <h3>4. Key Rollover Test</h3>
+   <p>Press multiple keys together to check whether your keyboard and browser detect simultaneous key presses.</p>
+  </div>
+  <div class="info-card">
+   <h3>5. Function Key Testing</h3>
+   <p>Test F1–F12, Escape, Tab, Shift, Ctrl, Alt, arrows and other special keys. Some system shortcuts may be intercepted by your device.</p>
+  </div>
+  <div class="info-card">
+   <h3>6. Important Limitation</h3>
+   <p>A website cannot directly inspect electrical keyboard signals or prove a hardware fault. Browser layouts, language settings and remapping software can affect results.</p>
+  </div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2 class="section-title">How to Use This Keyboard Tester</h2>
+ <ol style="color:var(--muted);font-size:13px;line-height:2">
+  <li>Open this page on the device you want to test.</li>
+  <li>Connect your USB, wired or Bluetooth keyboard.</li>
+  <li>Press each physical key one by one.</li>
+  <li>Compare the physical position, expected label and actual received input.</li>
+  <li>Press and release keys to test both actions.</li>
+  <li>Check the history for repeated or mismatched inputs.</li>
+  <li>Export the diagnostic report if you need to save your results.</li>
+ </ol>
+</section>
+</main>
+
+<footer>
+ Free Online Keyboard Tester · Privacy Friendly · No account required<br>
+ Created by Saurabh Kumar
+</footer>
+
+<script>
+const layouts = [
+[
+['Escape','Esc'],['F1','F1'],['F2','F2'],['F3','F3'],['F4','F4'],
+['F5','F5'],['F6','F6'],['F7','F7'],['F8','F8'],['F9','F9'],
+['F10','F10'],['F11','F11'],['F12','F12'],['Delete','Del']
+],
+[
+['Backquote','` ~'],['Digit1','1'],['Digit2','2'],['Digit3','3'],
+['Digit4','4'],['Digit5','5'],['Digit6','6'],['Digit7','7'],
+['Digit8','8'],['Digit9','9'],['Digit0','0'],['Minus','-'],
+['Equal','='],['Backspace','Backspace','wide']
+],
+[
+['Tab','Tab','wide'],['KeyQ','Q'],['KeyW','W'],['KeyE','E'],
+['KeyR','R'],['KeyT','T'],['KeyY','Y'],['KeyU','U'],
+['KeyI','I'],['KeyO','O'],['KeyP','P'],['BracketLeft','['],
+['BracketRight',']'],['Backslash','\\']
+],
+[
+['CapsLock','Caps','wide'],['KeyA','A'],['KeyS','S'],['KeyD','D'],
+['KeyF','F'],['KeyG','G'],['KeyH','H'],['KeyJ','J'],
+['KeyK','K'],['KeyL','L'],['Semicolon',';'],['Quote',"'"],
+['Enter','Enter','wide']
+],
+[
+['ShiftLeft','Shift','wide'],['KeyZ','Z'],['KeyX','X'],['KeyC','C'],
+['KeyV','V'],['KeyB','B'],['KeyN','N'],['KeyM','M'],
+['Comma',','],['Period','.'],['Slash','/'],['ShiftRight','Shift','wide']
+],
+[
+['ControlLeft','Ctrl','wide'],['MetaLeft','Win'],['AltLeft','Alt'],
+['Space','Space','space'],['AltRight','Alt'],['MetaRight','Win'],
+['ContextMenu','Menu'],['ControlRight','Ctrl','wide']
+],
+[
+['Insert','Ins'],['Home','Home'],['PageUp','PgUp'],
+['ArrowUp','↑'],['Delete','Del'],['End','End'],
+['PageDown','PgDn'],['ArrowLeft','←'],['ArrowDown','↓'],
+['ArrowRight','→']
+]
+];
+
+const keyMap={};
+const keyboard=document.getElementById('keyboard');
+
+layouts.forEach(row=>{
+ const r=document.createElement('div');
+ r.className='key-row';
+ row.forEach(([code,label,size])=>{
+  const k=document.createElement('div');
+  k.className='key '+(size||'');
+  k.id='key-'+code;
+  k.innerHTML='<span>'+label+'</span><small>'+code+'</small>';
+  r.appendChild(k);
+  keyMap[code]={label,element:k};
+ });
+ keyboard.appendChild(r);
+});
+
+let total=0,released=0,errors=0;
+let tested=new Set(),history=[];
+let sound=false;
+let audio;
+
+function display(v){
+ if(v===undefined||v===null||v==='')return 'Unidentified';
+ return String(v);
+}
+
+function expectedFor(code){
+ if(keyMap[code])return keyMap[code].label;
+ if(code.startsWith('Numpad'))return code.replace('Numpad','Num ');
+ return code;
+}
+
+function normalize(v){
+ return String(v).toLowerCase().replace(/\s/g,'');
+}
+
+function isMismatch(code,key){
+ // Ignore modifier states, navigation keys and special keys.
+ if(!code || !key || key.length!==1)return false;
+ if(/^Key[A-Z]$/.test(code))
+  return normalize(code.slice(3))!==normalize(key);
+ if(/^Digit[0-9]$/.test(code))
+  return normalize(code.slice(5))!==normalize(key);
+ if(/^Numpad[0-9]$/.test(code))
+  return normalize(code.slice(6))!==normalize(key);
+ return false;
+}
+
+function beep(){
+ if(!sound)return;
+ try{
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  const oscillator=audio.createOscillator();
+  const gain=audio.createGain();
+  oscillator.connect(gain);gain.connect(audio.destination);
+  oscillator.frequency.value=650;
+  gain.gain.value=.04;
+  oscillator.start();
+  oscillator.stop(audio.currentTime+.06);
+ }catch(e){}
+}
+
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea,select'))return;
+
+ total++;
+ const code=e.code;
+ const key=e.key;
+ const mismatch=isMismatch(code,key);
+ tested.add(code);
+
+ document.querySelectorAll('.key.active').forEach(k=>k.classList.remove('active'));
+ const visual=keyMap[code]?.element;
+ if(visual){
+  visual.classList.add('active');
+  if(mismatch)visual.classList.add('mismatch');
+  else visual.classList.remove('mismatch');
+ }
+
+ document.getElementById('physical').textContent=display(code);
+ document.getElementById('expected').textContent=expectedFor(code);
+ document.getElementById('actual').textContent=display(key);
+
+ const result=document.getElementById('result');
+ result.className='result '+(mismatch?'bad':'good');
+ result.textContent=mismatch
+ ?'⚠ Possible mismatch: '+expectedFor(code)+' position received "'+key+'". Check your keyboard layout or remapping settings.'
+ :'✓ Input detected. Position: '+code+' | Received: '+key;
+
+ if(mismatch)errors++;
+ document.getElementById('total').textContent=total;
+ document.getElementById('unique').textContent=tested.size;
+ document.getElementById('errors').textContent=errors;
+ document.getElementById('status').innerHTML='<span class="dot"></span> Key detected — '+code;
+ addHistory(code,expectedFor(code),key,mismatch);
+ beep();
+
+ // Do not block browser/system shortcuts.
+});
+
+document.addEventListener('keyup',e=>{
+ released++;
+ document.getElementById('released').textContent=released;
+ const visual=keyMap[e.code]?.element;
+ if(visual)visual.classList.remove('active');
+});
+
+function addHistory(code,expected,actual,mismatch){
+ history.unshift({code,expected,actual,mismatch});
+ if(history.length>100)history.pop();
+ document.getElementById('history').innerHTML=history.map((h,i)=>
+ `<tr>
+ <td>${history.length-i}</td>
+ <td>${escapeHTML(h.code)}</td>
+ <td>${escapeHTML(h.expected)}</td>
+ <td>${escapeHTML(h.actual)}</td>
+ <td class="${h.mismatch?'fail':'pass'}">${h.mismatch?'Possible mismatch':'Detected'}</td>
+ </tr>`).join('');
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+function resetTest(){
+ total=0;released=0;errors=0;tested.clear();history=[];
+ document.getElementById('total').textContent=0;
+ document.getElementById('released').textContent=0;
+ document.getElementById('errors').textContent=0;
+ document.getElementById('unique').textContent=0;
+ document.getElementById('physical').textContent='Waiting...';
+ document.getElementById('expected').textContent='Waiting...';
+ document.getElementById('actual').textContent='Waiting...';
+ document.getElementById('result').className='result';
+ document.getElementById('result').textContent='Test reset. Press any key to start.';
+ document.getElementById('status').innerHTML='<span class="dot"></span> Ready — Press any key';
+ document.getElementById('history').innerHTML='<tr><td colspan="5" style="color:#8fa4bd">No key presses recorded.</td></tr>';
+ document.querySelectorAll('.key').forEach(k=>k.classList.remove('active','mismatch'));
+}
+
+function toggleSound(){
+ sound=!sound;
+ document.getElementById('soundState').textContent=sound?'ON':'OFF';
+}
+
+function exportReport(){
+ const rows=[
+ ['Physical position','Expected','Actual','Result'],
+ ...history.map(h=>[h.code,h.expected,h.actual,h.mismatch?'Possible mismatch':'Detected'])
+ ];
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='keyboard-test-report.csv';a.click();
+ URL.revokeObjectURL(url);
+}
+
+// Allow keyboard focus and reset when page becomes active.
+window.addEventListener('blur',()=>{
+ document.querySelectorAll('.key.active').forEach(k=>k.classList.remove('active'));
+});
+</script>
+</body>
+</html>
